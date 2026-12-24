@@ -1,0 +1,19 @@
+{
+  "Targets": [
+    {
+      "WindowId": "REDACTED_WINDOW_ID",
+      "WindowTargetId": "REDACTED_WINDOW_TARGET_ID",
+      "ResourceType": "INSTANCE",
+      "Targets": [
+        {
+          "Key": "tag:PatchGroup",
+          "Values": [
+            "AL2023-Dev"
+          ]
+        }
+      ],
+      "Name": "AL2023-Dev-Targets",
+      "Description": "Development EC2 instances targeted for automated security patching."
+    }
+  ]
+}

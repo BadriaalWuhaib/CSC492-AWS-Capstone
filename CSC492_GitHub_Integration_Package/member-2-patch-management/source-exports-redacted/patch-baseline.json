@@ -1,0 +1,52 @@
+{
+  "BaselineId": "REDACTED_BASELINE_ID",
+  "Name": "AL2023-Security-Baseline",
+  "OperatingSystem": "AMAZON_LINUX_2023",
+  "GlobalFilters": {
+    "PatchFilters": []
+  },
+  "ApprovalRules": {
+    "PatchRules": [
+      {
+        "PatchFilterGroup": {
+          "PatchFilters": [
+            {
+              "Key": "PRODUCT",
+              "Values": [
+                "*"
+              ]
+            },
+            {
+              "Key": "CLASSIFICATION",
+              "Values": [
+                "Security"
+              ]
+            },
+            {
+              "Key": "SEVERITY",
+              "Values": [
+                "Critical",
+                "Important"
+              ]
+            }
+          ]
+        },
+        "ComplianceLevel": "CRITICAL",
+        "ApproveAfterDays": 0,
+        "EnableNonSecurity": false
+      }
+    ]
+  },
+  "ApprovedPatches": [],
+  "ApprovedPatchesComplianceLevel": "UNSPECIFIED",
+  "ApprovedPatchesEnableNonSecurity": false,
+  "RejectedPatches": [],
+  "RejectedPatchesAction": "ALLOW_AS_DEPENDENCY",
+  "PatchGroups": [
+    "AL2023-Dev"
+  ],
+  "CreatedDate": "2026-12-23T18:55:09.705000+00:00",
+  "ModifiedDate": "2026-12-23T18:55:09.705000+00:00",
+  "Description": "Automated security patch baseline for Amazon Linux 2023 EC2 instances.",
+  "Sources": []
+}

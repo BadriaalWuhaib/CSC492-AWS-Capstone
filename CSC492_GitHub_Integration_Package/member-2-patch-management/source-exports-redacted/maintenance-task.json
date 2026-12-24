@@ -1,0 +1,25 @@
+{
+  "Tasks": [
+    {
+      "WindowId": "REDACTED_WINDOW_ID",
+      "WindowTaskId": "REDACTED_WINDOW_TASK_ID",
+      "TaskArn": "AWS-RunPatchBaseline",
+      "Type": "RUN_COMMAND",
+      "Targets": [
+        {
+          "Key": "WindowTargetIds",
+          "Values": [
+            "REDACTED_WINDOW_TARGET_ID"
+          ]
+        }
+      ],
+      "TaskParameters": {},
+      "Priority": 1,
+      "ServiceRoleArn": "REDACTED_LAB_ROLE_ARN",
+      "MaxConcurrency": "1",
+      "MaxErrors": "1",
+      "Name": "AL2023-Security-Patching",
+      "Description": "\tAutomatically install approved security patches on development EC2 instances."
+    }
+  ]
+}

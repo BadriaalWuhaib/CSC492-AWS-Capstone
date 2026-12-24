@@ -1,0 +1,173 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "CSC492 Option 2 Member 2: Amazon Linux 2023 development security patching.",
+  "Parameters": {
+    "Schedule": {
+      "Type": "String",
+      "Default": "cron(0 3 ? * SUN *)",
+      "Description": "Maintenance schedule (UTC). Choose an agreed demonstration window."
+    },
+    "MaintenanceRoleArn": {
+      "Type": "String",
+      "Description": "ARN of the approved maintenance window service role in the leader's lab."
+    },
+    "RegisterInstallTask": {
+      "Type": "String",
+      "AllowedValues": [
+        "false",
+        "true"
+      ],
+      "Default": "false",
+      "Description": "Opt in to registering the scheduled patch installation after target verification."
+    }
+  },
+  "Conditions": {
+    "EnableInstall": {
+      "Fn::Equals": [
+        {
+          "Ref": "RegisterInstallTask"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "DevPatchBaseline": {
+      "Type": "AWS::SSM::PatchBaseline",
+      "Properties": {
+        "Name": "AL2023-Security-Baseline",
+        "OperatingSystem": "AMAZON_LINUX_2023",
+        "Description": "Automated security patch baseline for Amazon Linux 2023 EC2 instances.",
+        "PatchGroups": [
+          "AL2023-Dev"
+        ],
+        "ApprovalRules": {
+          "PatchRules": [
+            {
+              "PatchFilterGroup": {
+                "PatchFilters": [
+                  {
+                    "Key": "PRODUCT",
+                    "Values": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "Key": "CLASSIFICATION",
+                    "Values": [
+                      "Security"
+                    ]
+                  },
+                  {
+                    "Key": "SEVERITY",
+                    "Values": [
+                      "Critical",
+                      "Important"
+                    ]
+                  }
+                ]
+              },
+              "ComplianceLevel": "CRITICAL",
+              "ApproveAfterDays": 0,
+              "EnableNonSecurity": false
+            }
+          ]
+        },
+        "RejectedPatchesAction": "ALLOW_AS_DEPENDENCY"
+      }
+    },
+    "DevMaintenanceWindow": {
+      "Type": "AWS::SSM::MaintenanceWindow",
+      "Properties": {
+        "Name": "AL2023-Dev-Maintenance",
+        "Schedule": {
+          "Ref": "Schedule"
+        },
+        "ScheduleTimezone": "UTC",
+        "Duration": 1,
+        "Cutoff": 0,
+        "AllowUnassociatedTargets": false,
+        "Description": "Scheduled security patching for Amazon Linux 2023 development instances."
+      }
+    },
+    "DevTargets": {
+      "Type": "AWS::SSM::MaintenanceWindowTarget",
+      "DependsOn": "DevPatchBaseline",
+      "Properties": {
+        "Name": "AL2023-Dev-Targets",
+        "WindowId": {
+          "Ref": "DevMaintenanceWindow"
+        },
+        "ResourceType": "INSTANCE",
+        "Targets": [
+          {
+            "Key": "tag:PatchGroup",
+            "Values": [
+              "AL2023-Dev"
+            ]
+          }
+        ],
+        "Description": "Development EC2 instances targeted for automated security patching."
+      }
+    },
+    "SecurityPatching": {
+      "Type": "AWS::SSM::MaintenanceWindowTask",
+      "Condition": "EnableInstall",
+      "Properties": {
+        "Name": "AL2023-Security-Patching",
+        "WindowId": {
+          "Ref": "DevMaintenanceWindow"
+        },
+        "TaskArn": "AWS-RunPatchBaseline",
+        "TaskType": "RUN_COMMAND",
+        "Priority": 1,
+        "MaxConcurrency": "1",
+        "MaxErrors": "1",
+        "ServiceRoleArn": {
+          "Ref": "MaintenanceRoleArn"
+        },
+        "Targets": [
+          {
+            "Key": "WindowTargetIds",
+            "Values": [
+              {
+                "Ref": "DevTargets"
+              }
+            ]
+          }
+        ],
+        "TaskInvocationParameters": {
+          "MaintenanceWindowRunCommandParameters": {
+            "Comment": "Automated installation of approved security patches.",
+            "DocumentVersion": "$DEFAULT",
+            "Parameters": {
+              "Operation": [
+                "Install"
+              ],
+              "RebootOption": [
+                "RebootIfNeeded"
+              ],
+              "StepTimeoutSeconds": [
+                "10800"
+              ]
+            },
+            "TimeoutSeconds": 600
+          }
+        },
+        "Description": "Automatically install approved security patches on development EC2 instances."
+      }
+    }
+  },
+  "Outputs": {
+    "PatchBaselineId": {
+      "Value": {
+        "Ref": "DevPatchBaseline"
+      }
+    },
+    "MaintenanceWindowId": {
+      "Value": {
+        "Ref": "DevMaintenanceWindow"
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CSC 492 Capstone - Member 3 (Untested deployment template derived from
+  us-east-1 AWS Config, EventBridge, and SNS exports).
+
+Parameters:
+  ConfigBucketName:
+    Type: String
+    Description: Existing private S3 bucket name in the target account, configured for AWS Config delivery.
+  ConfigRoleArn:
+    Type: String
+    Description: Existing Learner Lab role ARN (e.g., arn:aws:iam::<AccountId>:role/LabRole).
+  SnsTopicName:
+    Type: String
+    Default: Config-Compliance-Alerts
+  AlertEmail:
+    Type: String
+    Description: Confirmed email endpoint for compliance alerts.
+  EventBridgeRuleName:
+    Type: String
+    Default: Config-NonCompliance-to-SNS
+
+Resources:
+  ComplianceAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Ref SnsTopicName
+
+  ComplianceEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref ComplianceAlertsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  ConfigRecorder:
+    Type: AWS::Config::ConfigurationRecorder
+    Properties:
+      Name: default
+      RoleARN: !Ref ConfigRoleArn
+      RecordingGroup:
+        AllSupported: false
+        IncludeGlobalResourceTypes: false
+        ResourceTypes:
+          - AWS::EC2::Instance
+          - AWS::EC2::SecurityGroup
+          - AWS::EC2::Volume
+          - AWS::S3::Bucket
+
+  ConfigDeliveryChannel:
+    Type: AWS::Config::DeliveryChannel
+    DependsOn: ConfigRecorder
+    Properties:
+      S3BucketName: !Ref ConfigBucketName
+
+  RestrictedSshRule:
+    Type: AWS::Config::ConfigRule
+    DependsOn: ConfigDeliveryChannel
+    Properties:
+      ConfigRuleName: restricted-ssh
+      Source:
+        Owner: AWS
+        SourceIdentifier: INCOMING_SSH_DISABLED
+
+  S3PublicReadProhibitedRule:
+    Type: AWS::Config::ConfigRule
+    DependsOn: ConfigDeliveryChannel
+    Properties:
+      ConfigRuleName: s3-bucket-public-read-prohibited
+      Source:
+        Owner: AWS
+        SourceIdentifier: S3_BUCKET_PUBLIC_READ_PROHIBITED
+
+  Ec2VolumeInUseRule:
+    Type: AWS::Config::ConfigRule
+    DependsOn: ConfigDeliveryChannel
+    Properties:
+      ConfigRuleName: ec2-volume-inuse-check
+      Source:
+        Owner: AWS
+        SourceIdentifier: EC2_VOLUME_INUSE_CHECK
+
+  EventBridgePublishPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref ComplianceAlertsTopic
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowEventBridgePublish
+            Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref ComplianceAlertsTopic
+
+  NonComplianceEventRule:
+    Type: AWS::Events::Rule
+    DependsOn: EventBridgePublishPolicy
+    Properties:
+      Name: !Ref EventBridgeRuleName
+      State: ENABLED
+      EventPattern:
+        source:
+          - aws.config
+        detail-type:
+          - Config Rules Compliance Change
+        detail:
+          messageType:
+            - ComplianceChangeNotification
+          newEvaluationResult:
+            complianceType:
+              - NON_COMPLIANT
+      Targets:
+        - Id: SnsAlertsTarget
+          Arn: !Ref ComplianceAlertsTopic
+
+Outputs:
+  SnsTopicArn:
+    Value: !Ref ComplianceAlertsTopic
+  ConfigRuleNames:
+    Value: restricted-ssh,s3-bucket-public-read-prohibited,ec2-volume-inuse-check
