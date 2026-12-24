@@ -1,0 +1,13 @@
+{
+  "WindowId": "REDACTED_WINDOW_ID",
+  "Name": "AL2023-Dev-Maintenance",
+  "Description": "Scheduled security patching for Amazon Linux 2023 development instances.",
+  "Schedule": "cron(0 */30 * * * ? *)",
+  "NextExecutionTime": "2026-12-23T20:30Z",
+  "Duration": 1,
+  "Cutoff": 0,
+  "AllowUnassociatedTargets": false,
+  "Enabled": true,
+  "CreatedDate": "2026-12-23T19:05:25.096000+00:00",
+  "ModifiedDate": "2026-12-23T19:05:25.096000+00:00"
+}

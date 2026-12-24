@@ -1,0 +1,27 @@
+{
+  "region": "us-east-1",
+  "namespace": "CWAgent",
+  "targetInstanceName": "Dev-EC2-1",
+  "snsTopic": "csc492-incident-alerts",
+  "statistic": "Average",
+  "periodSeconds": 60,
+  "evaluationPeriods": 1,
+  "datapointsToAlarm": 1,
+  "comparisonOperator": "GreaterThanOrEqualToThreshold",
+  "treatMissingData": "missing",
+  "notificationState": "ALARM",
+  "alarms": [
+    {
+      "name": "High-Memory-Alarm-Dev-EC2-1",
+      "metricName": "mem_used_percent",
+      "threshold": 80,
+      "dimensions": "Select InstanceId for Dev-EC2-1"
+    },
+    {
+      "name": "High-Disk-Alarm-Dev-EC2-1",
+      "metricName": "disk_used_percent",
+      "threshold": 85,
+      "dimensions": "Select the complete published metric dimension set for Dev-EC2-1, root path /"
+    }
+  ]
+}

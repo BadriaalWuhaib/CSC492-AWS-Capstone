@@ -1,0 +1,32 @@
+{
+  "dashboardName": "CSC492-Fleet-Monitoring",
+  "region": "us-east-1",
+  "namespace": "CWAgent",
+  "statistic": "Average",
+  "periodSeconds": 60,
+  "widgets": [
+    {
+      "title": "CSC492 - EC2 Memory Utilization",
+      "metricName": "mem_used_percent",
+      "type": "line",
+      "instances": [
+        "Dev-EC2-1",
+        "Dev-EC2-2",
+        "Prod-EC2-1",
+        "Prod-EC2-2"
+      ]
+    },
+    {
+      "title": "CSC492 - EC2 Disk Utilization",
+      "metricName": "disk_used_percent",
+      "type": "line",
+      "path": "/",
+      "instances": [
+        "Dev-EC2-1",
+        "Dev-EC2-2",
+        "Prod-EC2-1",
+        "Prod-EC2-2"
+      ]
+    }
+  ]
+}

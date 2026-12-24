@@ -1,0 +1,9 @@
+{
+  "Sid": "AllowEventBridgePublish",
+  "Effect": "Allow",
+  "Principal": {
+    "Service": "events.amazonaws.com"
+  },
+  "Action": "sns:Publish",
+  "Resource": "arn:aws:sns:us-east-1:<ACCOUNT_ID>:Config-Compliance-Alerts"
+}
